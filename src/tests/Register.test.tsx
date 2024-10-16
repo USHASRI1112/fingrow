@@ -2,6 +2,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, BrowserRouter as Router } from "react-router-dom";
 import { UserContext } from "../Context";
 import Register from "../Views/Register/Register";
+import { API_URL } from "../API";
 
 const mockNavigate = jest.fn();
 jest.mock("react-router-dom", () => ({
@@ -76,6 +77,13 @@ describe("Checking register page", () => {
 
         fireEvent.click(screen.getByRole("button", { name: /Submit/i }));
         await waitFor(() => {
+            expect(fetch).toHaveBeenCalledWith(`${API_URL}/users`, {
+                method: "POST",
+                body: JSON.stringify({ name: "Usha",password:"1234",totalIncome:20000, balance:20000}),
+                headers: {
+                    "Content-Type": "application/json",
+                },
+            });
             expect(window.alert).toHaveBeenCalledWith('User created succesfully');
             expect(mockNavigate).toHaveBeenCalledWith("/");
         });
@@ -84,7 +92,7 @@ describe("Checking register page", () => {
     it("Should not create user in case of server issue",async()=>{
         (fetch as jest.Mock).mockResolvedValue({
             ok:false,
-            json: async () => ({ username: "Hari",password:"1234",totalIncome:20000, balance:20000} ),
+            json: async () => ({ name: "Hari",password:"1234",totalIncome:20000, balance:20000} ),
         });
 
         fireEvent.change(screen.getByLabelText("User Name:"), {
@@ -99,6 +107,13 @@ describe("Checking register page", () => {
 
         fireEvent.click(screen.getByRole("button", { name: /Submit/i }));
         await waitFor(() => {
+            expect(fetch).toHaveBeenCalledWith(`${API_URL}/users`, {
+                method: "POST",
+                body: JSON.stringify({ name: "Hari",password:"1234",totalIncome:20000, balance:20000}),
+                headers: {
+                    "Content-Type": "application/json",
+                },
+            });
             expect(window.alert).toHaveBeenCalledWith('Error creating user');
         });
     })
