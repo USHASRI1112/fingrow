@@ -11,14 +11,10 @@ const Login: React.FC = () => {
 
     const userContext = useContext(UserContext);
     if (!userContext) {
-        return <>Context not present</>;
+        return <h1>Context not present</h1>;
     }
 
-    const { user,setUser } = userContext;
-    if (!user) {
-        // return <>User not found</>;
-    }
-
+    const { setUser } = userContext;
     const handleLogin = async () => {
         try {
             const response = await fetch(`${API_URL}/users/${username}`, {
@@ -28,13 +24,19 @@ const Login: React.FC = () => {
                 },
                 body: JSON.stringify({ password }),
             });
-            if (response.ok) {
+            if (response.status===200) {
                 const result = await response.json();
                 setUser(result)
                 navigate("/dashboard");
             } else if (response.status === 500) {
                 const result = await response.json();
                 alert(`Error logging in: ${result}`);
+            }
+            else if(response.status===404){
+                alert("User with given user name is not present")
+            }
+            else if(response.status===401){
+                alert('Invalid Credentials: UnAuthorised.')
             }
         } catch (e) {
             alert("Error occured while fetching user details");
