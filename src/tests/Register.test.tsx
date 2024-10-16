@@ -60,7 +60,7 @@ describe("Checking register page", () => {
 
     it("Should redirect to login after successfull registration",async()=>{
         (fetch as jest.Mock).mockResolvedValue({
-            ok: true,
+            ok:true,
             json: async () => ({ username: "Usha",password:"1234",totalIncome:20000, balance:20000} ),
         });
 
@@ -78,6 +78,28 @@ describe("Checking register page", () => {
         await waitFor(() => {
             expect(window.alert).toHaveBeenCalledWith('User created succesfully');
             expect(mockNavigate).toHaveBeenCalledWith("/");
+        });
+    })
+
+    it("Should not create user in case of server issue",async()=>{
+        (fetch as jest.Mock).mockResolvedValue({
+            ok:false,
+            json: async () => ({ username: "Hari",password:"1234",totalIncome:20000, balance:20000} ),
+        });
+
+        fireEvent.change(screen.getByLabelText("User Name:"), {
+            target: { value: "Hari" },
+        });
+        fireEvent.change(screen.getByLabelText("Password:"), {
+            target: { value: "1234" },
+        });
+        fireEvent.change(screen.getByLabelText("Total Income:"), {
+            target: { value: 20000 },
+        });
+
+        fireEvent.click(screen.getByRole("button", { name: /Submit/i }));
+        await waitFor(() => {
+            expect(window.alert).toHaveBeenCalledWith('Error creating user');
         });
     })
 });
