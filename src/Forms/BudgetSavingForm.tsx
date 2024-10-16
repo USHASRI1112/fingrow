@@ -28,24 +28,26 @@ const BudgetSavingForm = ({ type }: { type: string }) => {
                 },
                 body: JSON.stringify({ title, target }),
             });
-            if(response.ok){
+            if(response.status===200){
                 alert(`${tag.toUpperCase()} created`);
                 setTitle('');
                 setTarget('')
             }
+            else if(response.status===400){
+                alert(`Form Incomplete`)
+            }
             else{
-                const result = await response.json();
-                alert(`Something went wrong ${result}`)
+                alert(`Error creating ${tag}`)
             }
 
         } catch (e) {
-            alert("Error while creating budget");
+            alert(`Error creating ${tag}`);
         }
     };
     return (
         <div className={styles.formContainer}>
-            <input type="text" placeholder="Category" value={title} onChange={(e)=>setTitle(e.target.value)} />
-            <input type="number" placeholder="Amount" value={target} onChange={(e)=>setTarget(e.target.value)} />
+            <input data-testid="category-input" required type="text" placeholder="Category" value={title} onChange={(e)=>setTitle(e.target.value)} />
+            <input data-testid="amount-input"  required type="number" placeholder="Amount" value={target} onChange={(e)=>setTarget(e.target.value)} />
             <button type="submit" className={styles.button} onClick={()=>handleCreate()}>Create</button>
         </div>
     );
