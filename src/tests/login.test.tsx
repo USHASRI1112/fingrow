@@ -2,6 +2,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, BrowserRouter as Router } from "react-router-dom";
 import Login from "../Views/Login/Login";
 import { UserContext } from "../Context";
+import { API_URL } from "../API";
 
 
 const mockNavigate = jest.fn();
@@ -34,6 +35,7 @@ describe("Check login interface", () => {
 
     beforeEach(() => {
         jest.resetAllMocks();
+        window.alert = jest.fn();
         renderComponent();
     });
 
@@ -62,12 +64,12 @@ describe("Check login interface", () => {
 
     it("Should navigate to dashboard after succesfull login",async()=>{
         (fetch as jest.Mock).mockResolvedValueOnce({
-            ok: true,
-            json: async () => ({ username: "Varun" }),
+            status: 200,
+            json: async () => ({name:"Usha",password:"1234",totalIncome:20000,balance:10000}),
         });
 
         fireEvent.change(screen.getByLabelText("User Name:"), {
-            target: { value: "Varun" },
+            target: { value: "Usha" },
         });
         fireEvent.change(screen.getByLabelText("Password:"), {
             target: { value: "1234" },
@@ -75,8 +77,102 @@ describe("Check login interface", () => {
 
         fireEvent.click(screen.getByRole("button", { name: /Submit/i }));
         await waitFor(() => {
-            expect(mockSetUser).toHaveBeenCalledWith({ username: "Varun" });
+            expect(fetch).toHaveBeenCalledWith(`${API_URL}/users/Usha`, {
+                method: "POST",
+                body: JSON.stringify({ password: "1234" }),
+                headers: {
+                    "Content-Type": "application/json",
+                },
+            });
+            expect(mockSetUser).toHaveBeenCalledWith({name:"Usha",password:"1234",totalIncome:20000,balance:10000});
             expect(mockNavigate).toHaveBeenCalledWith("/dashboard");
+        });
+    })
+
+    it("Should not get logged in as wrong user name",async()=>{
+        (fetch as jest.Mock).mockResolvedValueOnce({
+            status: 404,
+            json: async () => null,
+        });
+
+        fireEvent.change(screen.getByLabelText("User Name:"), {
+            target: { value: "Achyu" },
+        });
+        fireEvent.change(screen.getByLabelText("Password:"), {
+            target: { value: "1234" },
+        });
+
+        fireEvent.click(screen.getByRole("button", { name: /Submit/i }));
+        await waitFor(() => {
+            expect(fetch).toHaveBeenCalledWith(`${API_URL}/users/Achyu`, {
+                method: "POST",
+                body: JSON.stringify({ password: "1234" }),
+                headers: {
+                    "Content-Type": "application/json",
+                },
+            });
+            expect(window.alert).toHaveBeenCalledWith(
+                "User with given user name is not present"
+            );
+
+        });
+    })
+
+    it("Should not get logged in as invalid credentials",async()=>{
+        (fetch as jest.Mock).mockResolvedValueOnce({
+            status: 401,
+            json: async () => null,
+        });
+
+        fireEvent.change(screen.getByLabelText("User Name:"), {
+            target: { value: "Usha" },
+        });
+        fireEvent.change(screen.getByLabelText("Password:"), {
+            target: { value: "12345" },
+        });
+
+        fireEvent.click(screen.getByRole("button", { name: /Submit/i }));
+        await waitFor(() => {
+            expect(fetch).toHaveBeenCalledWith(`${API_URL}/users/Usha`, {
+                method: "POST",
+                body: JSON.stringify({ password: "12345" }),
+                headers: {
+                    "Content-Type": "application/json",
+                },
+            });
+            expect(window.alert).toHaveBeenCalledWith(
+                "Invalid Credentials: UnAuthorised."
+            );
+
+        });
+    })
+
+    it("Should not get logged in as network issue",async()=>{
+        (fetch as jest.Mock).mockResolvedValueOnce({
+            status: 500,
+            json: async () => null,
+        });
+
+        fireEvent.change(screen.getByLabelText("User Name:"), {
+            target: { value: "Usha" },
+        });
+        fireEvent.change(screen.getByLabelText("Password:"), {
+            target: { value: "1234" },
+        });
+
+        fireEvent.click(screen.getByRole("button", { name: /Submit/i }));
+        await waitFor(() => {
+            expect(fetch).toHaveBeenCalledWith(`${API_URL}/users/Usha`, {
+                method: "POST",
+                body: JSON.stringify({ password: "1234" }),
+                headers: {
+                    "Content-Type": "application/json",
+                },
+            });
+            expect(window.alert).toHaveBeenCalledWith(
+                "Error logging in: null"
+            );
+
         });
     })
 });
