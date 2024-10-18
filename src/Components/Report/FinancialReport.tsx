@@ -1,21 +1,27 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import TagIcon from "../TagIcon/TagIcon";
 import styles from "./FinancialReport.module.css";
 import { UserContext } from "../../Context";
 import { API_URL } from "../../API";
+import Tile from "../FiveTransactions/Tile";
 const FinancialReport = () => {
     const userContext = useContext(UserContext);
     const [reportType, setReportType] = useState<string>("");
     const [startDate, setStartDate] = useState<string>("");
     const [endDate, setEndDate] = useState<string>("");
-    const [reportData, setReportData] = useState<any>(null);
+    const [reportData, setReportData] = useState<any>({});
+
+    useEffect(() => {
+        setReportData({}); 
+    }, [reportType]);
+
 
     if (!userContext || !userContext.user) {
         return <div>No User Context</div>;
     }
 
     const { user } = userContext;
-
+    
     const handleGenerate = async () => {
         if (!reportType) {
             alert("Please fill in all fields.");
@@ -44,9 +50,7 @@ const FinancialReport = () => {
             } else {
                 response = await fetch(`${API_URL}/${tag}/${user.name}`);
             }
-            console.log(response)
             if (response.ok) {
-                console.log("response ok")
                 const result = await response.json();
                 if(typeof(result)==="string"){
                     setReportData(result);
@@ -69,7 +73,7 @@ const FinancialReport = () => {
                     });
                 }
                 setReportData(result);
-                console.log(reportData, typeof(reportData))
+                console.log(result, typeof(result))
                 let s = "";
                 if (reportType === "Budget Summary") {
                     reportData.map((report: any) => {
@@ -141,7 +145,7 @@ const FinancialReport = () => {
             </div>
 
             {typeof(reportData)==="string" ? (<div>No corresponding report found</div>) : (<div>
-            {reportType === "Income/Expenses" && reportData && (
+            {reportType === "Income/Expenses" && reportData  && reportData.income && (
                 <div className={styles.ieContainer}>
                     <h5>
                         Total Income in provided duration:{" "}
@@ -151,6 +155,14 @@ const FinancialReport = () => {
                         Total Expenses in provided duration:{" "}
                         {reportData.totalExpenses}
                     </h5>
+                    <h4>Credit transactions</h4>
+                    {reportData.income.map((transaction:any)=>(
+                        <Tile transaction={transaction}/>
+                    ))}
+                    <h4>Debit transactions</h4>
+                    {reportData.expenses.map((transaction:any)=>(
+                        <Tile transaction={transaction}/>
+                    ))}
                 </div>
             )}
 
