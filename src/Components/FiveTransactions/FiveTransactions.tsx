@@ -5,6 +5,7 @@ import { UserContext } from "../../Context";
 import { API_URL } from "../../API";
 import { FiArrowDownLeft } from "react-icons/fi";
 import { FiArrowUpRight } from "react-icons/fi";
+import Tile from "./Tile";
 
 const FiveTransactions = () => {
     const userContext = useContext(UserContext);
@@ -48,28 +49,7 @@ const FiveTransactions = () => {
           <TagIcon type="recent"/>
             {Array.isArray(transactions) ? (
                 transactions.map((transaction: any) => (
-                    <div className={styles.transaction}>
-                        <div className={styles.icon}>
-                            {transaction.type === "credit" ? (
-                                <FiArrowDownLeft size={30} color="blue" />
-                            ) : (
-                                <FiArrowUpRight size={30} color="blue" />
-                            )}
-                        </div>
-                        <div className={styles.details}>
-                            <div className={styles.leftSection}>
-                                <p>
-                                    {transaction.transactionName} -
-                                    {transaction.title}
-                                </p>
-                                <p className={styles.date}>{formatDate(transaction.date)}</p>
-                            </div>
-                            <div className={`${styles.rightSection} ${transaction.type==="credit" ? styles.green : styles.red}`}>
-                                {transaction.type === "credit" ? "+" : "-"}Rs.
-                                {transaction.amount}
-                            </div>
-                        </div>
-                    </div>
+                    <Tile transaction={transaction}/>
                 ))
             ) : (
                 <div>No recent Transactions Found</div>
