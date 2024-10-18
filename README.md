@@ -1,46 +1,93 @@
-# Getting Started with Create React App
+# FinGrow
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+FinGrow is a personal finance management application designed to help users improve their financial well-being. It allows users to manage various income sources, track regular expenses, and save for specific goals—such as building an emergency fund or planning a vacation—through efficient tracking and budgeting features.
 
-## Available Scripts
+This project follows Test-Driven Development (TDD) principles to ensure reliable, high-quality code.
 
-In the project directory, you can run:
+## Features
 
-### `npm start`
+- **Login and Registration:**  
+  Users can register and log in with a username and password.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- **Home Page:**  
+  - **Forms:**
+    - Add a transaction.
+    - Set a budget.
+    - Define a savings goal.
+  - **Recent Transactions:**  
+    Display the five most recent transactions.
+  - **Generate Reports:**  
+    - Choose the report type (e.g., monthly, yearly).
+    - Enter a date range (From and To).
+    - View the report for the selected period.
+  - **Alerts:**  
+    - Notify users when spending exceeds the budget.
+    - Alert when savings goals reach 90%.
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## Tech Stack
 
-### `npm test`
+- **TypeScript:** For type-safe development.
+- **Jest:** For unit testing.
+- **React:** To build a dynamic and interactive user interface.
+- **CSS:** For styling and layout.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Project Setup
 
-### `npm run build`
+### Clone the Repositories
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Clone both the frontend and backend repositories:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+1. **Frontend Repository:**
+    ```bash
+    git clone https://github.com/ushasri2645/fingrow-frontend/tree/fingrow-frontend-1
+    ```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+2. **Backend Repository:**
+    ```bash
+    git clone https://github.com/ushasri2645/finGrow/tree/fingrow-3
+    ```
 
-### `npm run eject`
+### Backend Setup
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+1. Navigate to the backend directory:
+    ```bash
+    cd fingrow-3
+    ```
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+2. Install the dependencies:
+    ```bash
+    npm install
+    ```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+3. Start the backend server:
+    ```bash
+    npm run dev
+    ```
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+### Frontend Setup
 
-## Learn More
+1. Navigate to the frontend directory:
+    ```bash
+    cd fingrow-frontend-1
+    ```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+2. Install the dependencies:
+    ```bash
+    npm install
+    ```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+3. Start the frontend application:
+    ```bash
+    npm start
+    ```
+
+4. Open your browser and navigate to:
+    ```
+    http://localhost:3000/
+    ```
+
+## Running Tests
+
+To run the tests using Jest, execute the following command:
+```bash
+npm test
