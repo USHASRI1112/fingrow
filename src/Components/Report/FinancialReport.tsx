@@ -76,12 +76,15 @@ const FinancialReport = () => {
                 console.log(result, typeof(result))
                 let s = "";
                 if (reportType === "Budget Summary") {
-                    reportData.map((report: any) => {
+                    reportData.map((report: any, index:any) => {
+                        console.log("hloo")
                         if (parseFloat(report.usagePercentage.replace('%', '')) > 90) {
                             s += report.category + " ";
                         }
                     });
+                    console.log(s);
                     if(s){
+                        console.log("alert calling")
                         alert(`The categories: ${s} have exceeded 90% of target amount`)
                     }
                 }
@@ -96,8 +99,8 @@ const FinancialReport = () => {
                     }
                 }
             }
-        } catch (e) {
-            console.log("error fetching report");
+        } catch (e:any) {
+            console.log("Error fetching report", e.msg);
         }
     };
 
@@ -106,6 +109,7 @@ const FinancialReport = () => {
             <TagIcon type="report" />
             <div className={styles.Container}>
                 <div className={styles.reportContainer}>
+                <label htmlFor="reportType" style={{"marginRight":'10px'}}>Report Type</label>
                     <select
                         id="reportType"
                         value={reportType}
@@ -127,12 +131,14 @@ const FinancialReport = () => {
                             <input
                                 type="date"
                                 id="startDate"
+                                data-testid="startDate"
                                 value={startDate}
                                 onChange={(e) => setStartDate(e.target.value)}
                             />
                             <input
                                 type="date"
                                 id="endDate"
+                                data-testid="endDate"
                                 value={endDate}
                                 onChange={(e) => setEndDate(e.target.value)}
                             />
@@ -156,20 +162,20 @@ const FinancialReport = () => {
                         {reportData.totalExpenses}
                     </h5>
                     <h4>Credit transactions</h4>
-                    {reportData.income.map((transaction:any)=>(
-                        <Tile transaction={transaction}/>
+                    {reportData.income.map((transaction:any,index:number)=>(
+                        <Tile key={index} transaction={transaction}/>
                     ))}
                     <h4>Debit transactions</h4>
-                    {reportData.expenses.map((transaction:any)=>(
-                        <Tile transaction={transaction}/>
+                    {reportData.expenses.map((transaction:any,index:number)=>(
+                        <Tile key={index} transaction={transaction}/>
                     ))}
                 </div>
             )}
 
             {Array.isArray(reportData) &&  reportType === "Budget Summary" &&
                 reportData &&
-                reportData.map((report: any) => (
-                    <div className={styles.budgetContainer}>
+                reportData.map((report: any,index:any) => (
+                    <div key={index}className={styles.budgetContainer}>
                         <div className={styles.name}>{report.category}</div>
                         <div className={styles.spent}>{report.spent}</div>
                         <div className={styles.percentage}>
@@ -180,8 +186,8 @@ const FinancialReport = () => {
 
             {Array.isArray(reportData) &&  reportType === "Savings Progress" &&
                 reportData &&
-                reportData.map((report: any) => (
-                    <div className={styles.budgetContainer}>
+                reportData.map((report: any,index:any) => (
+                    <div key={index} className={styles.budgetContainer}>
                         <div className={styles.name}>{report.savingGoal}</div>
                         <div className={styles.spent}>{report.current}</div>
                         <div className={styles.percentage}>
