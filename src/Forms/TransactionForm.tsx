@@ -15,7 +15,7 @@ const TransactionForm = () => {
         return <>Context not present</>;
     }
 
-    const { user,setUser } = userContext;
+    const { user, setUser } = userContext;
     if (!user) {
         return <>NO user</>;
     }
@@ -29,24 +29,38 @@ const TransactionForm = () => {
                     headers: {
                         "Content-Type": "application/json",
                     },
-                    body: JSON.stringify({ transactionName, category, amount, on, date }),
+                    body: JSON.stringify({
+                        transactionName,
+                        category,
+                        amount,
+                        on,
+                        date,
+                    }),
                 }
             );
-            console.log(response)
+            console.log(response);
             if (response.ok) {
-              setUser(user);
                 alert(`Transaction created`);
+                setUser(user);
                 setName("");
                 setAmount("");
                 setCategory("");
                 setDate("");
                 setOn("");
+                const transactionsResponse = await fetch(
+                    `${API_URL}/getTransactions/${user.name}`
+                );
+                if (transactionsResponse.ok) {
+                    const updatedTransactions =
+                        await transactionsResponse.json();
+                    userContext.setTransactions(updatedTransactions); 
+                }
             } else {
                 const result = await response.json();
                 alert(`Something went wrong ${result}`);
             }
         } catch (e) {
-          alert("Error while creating budget");
+            alert("Error while creating transaction");
         }
     };
 
@@ -81,7 +95,11 @@ const TransactionForm = () => {
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
                 />
-                <button type="submit" className={styles.tbutton} onClick={()=>handleAdd()}>
+                <button
+                    type="submit"
+                    className={styles.tbutton}
+                    onClick={() => handleAdd()}
+                >
                     Add
                 </button>
             </div>
