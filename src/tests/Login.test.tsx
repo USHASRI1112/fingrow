@@ -39,6 +39,10 @@ describe("Check login interface", () => {
         renderComponent();
     });
 
+    it("Shoould render no context present when no context",()=>{
+        render(<Login/>)
+        expect(screen.getByText("Context not present")).toBeInTheDocument()
+    })
 
     it("Should render Login component correctly", () => {
 
@@ -60,6 +64,12 @@ describe("Check login interface", () => {
 
         expect(screen.getByLabelText("User Name:")).toHaveValue("Usha");
         expect(screen.getByLabelText("Password:")).toHaveValue("1234");
+    });
+
+    it("Should navigate to register page when 'Not having account is clicked", () => {
+        const registerLink = screen.getByTestId("non-account-holder");
+        fireEvent.click(registerLink);  
+        expect(mockNavigate).toHaveBeenCalledWith("/register");  
     });
 
     it("Should navigate to dashboard after succesfull login",async()=>{
@@ -118,19 +128,18 @@ describe("Check login interface", () => {
         });
     })
 
-    it("Should not get logged in as invalid credentials",async()=>{
+    it("Should not get logged in with invalid credentials", async () => {
         (fetch as jest.Mock).mockResolvedValueOnce({
             status: 401,
             json: async () => null,
         });
-
         fireEvent.change(screen.getByLabelText("User Name:"), {
             target: { value: "Usha" },
         });
         fireEvent.change(screen.getByLabelText("Password:"), {
             target: { value: "12345" },
         });
-
+  
         fireEvent.click(screen.getByRole("button", { name: /Submit/i }));
         await waitFor(() => {
             expect(fetch).toHaveBeenCalledWith(`${API_URL}/users/Usha`, {
@@ -140,13 +149,10 @@ describe("Check login interface", () => {
                     "Content-Type": "application/json",
                 },
             });
-            expect(window.alert).toHaveBeenCalledWith(
-                "Invalid Credentials: UnAuthorised."
-            );
-
+            expect(window.alert).toHaveBeenCalledWith("Invalid Credentials: UnAuthorised.");
         });
-    })
-
+    });
+    
     it("Should not get logged in as network issue",async()=>{
         (fetch as jest.Mock).mockResolvedValueOnce({
             status: 500,
@@ -173,6 +179,31 @@ describe("Check login interface", () => {
                 "Error logging in: null"
             );
 
+        });
+    })
+
+    it("Should not get logged in as network issue",async()=>{
+        (fetch as jest.Mock).mockRejectedValue(new Error("Error occured while fetching user details"));
+
+        fireEvent.change(screen.getByLabelText("User Name:"), {
+            target: { value: "Usha" },
+        });
+        fireEvent.change(screen.getByLabelText("Password:"), {
+            target: { value: "1234" },
+        });
+
+        fireEvent.click(screen.getByRole("button", { name: /Submit/i }));
+        await waitFor(() => {
+            expect(fetch).toHaveBeenCalledWith(`${API_URL}/users/Usha`, {
+                method: "POST",
+                body: JSON.stringify({ password: "1234" }),
+                headers: {
+                    "Content-Type": "application/json",
+                },
+            });
+            expect(window.alert).toHaveBeenCalledWith(
+                "Error occured while fetching user details"
+            );
         });
     })
 });
