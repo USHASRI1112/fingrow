@@ -9,17 +9,6 @@ import Tile from "./Tile";
 
 const FiveTransactions = () => {
     const userContext = useContext(UserContext);
-    const [transactions, setTransactions] = useState<[] | string>("");
-
-    const formatDate = (dateString: string) => {
-        const date = new Date(dateString);
-        const day = date.getUTCDate();
-        const month = date.toLocaleString("default", { month: "short" });
-        const year = date.getUTCFullYear();
-
-        return `${day} ${month} ${year}`;
-    };
-
     useEffect(() => {
         const fetchTransactions = async () => {
             try {
@@ -28,29 +17,28 @@ const FiveTransactions = () => {
                 );
                 if (response.ok) {
                     const data = await response.json();
-                    if (data.length === 0) {
-                        setTransactions("No recent Transactions Found");
-                    } else {
-                        setTransactions(data);
-                    }
-                }
-                else{
-                    alert("Error fetching Transacations")
+                        userContext?.setTransactions(data);
+                } else {
+                    alert("Error fetching Transactions");
                 }
             } catch (e) {
-                alert(`Error fetching Transactions: ${e}`)
+                alert(`Error fetching Transactions: ${e}`);
             }
         };
         fetchTransactions();
-    }, [userContext?.user?.name]);
+    }, [userContext?.user?.name, userContext?.transactions]);
 
     return (
         <div className={styles.transactionsContainer}>
-          <TagIcon type="recent"/>
-            {Array.isArray(transactions) ? (
-                transactions.map((transaction: any) => (
-                    <Tile transaction={transaction}/>
-                ))
+            <TagIcon data-testid="tag-icon" type="recent" />
+            {Array.isArray(userContext?.transactions) &&
+            userContext?.transactions.length &&
+            userContext?.transactions.length > 0 ? (
+                userContext?.transactions.map(
+                    (transaction: any, index: number) => (
+                        <Tile key={index} transaction={transaction} />
+                    )
+                )
             ) : (
                 <div>No recent Transactions Found</div>
             )}
