@@ -31,7 +31,7 @@ const Register: React.FC = () => {
                 alert("Error creating user");
             }
         } catch (e: any) {
-            return `Error creaating User: ${e.message}`;
+            alert(`Error creating User`);
         }
     };
 
@@ -82,6 +82,7 @@ const Register: React.FC = () => {
                         navigate('/');
                     }}
                     className={styles.spanContent}
+                    data-testid="account-holder"
                 >
                     Login
                 </span>
