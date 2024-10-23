@@ -88,7 +88,12 @@ describe("Checking register page", () => {
             expect(mockNavigate).toHaveBeenCalledWith("/");
         });
     })
-
+    it("Should navigate to login when 'Already have an account' is clicked", () => {
+        const loginLink = screen.getByTestId("account-holder");
+        fireEvent.click(loginLink);  
+        expect(mockNavigate).toHaveBeenCalledWith("/");  
+    });
+    
     it("Should not create user in case of server issue",async()=>{
         (fetch as jest.Mock).mockResolvedValue({
             ok:false,
@@ -117,4 +122,22 @@ describe("Checking register page", () => {
             expect(window.alert).toHaveBeenCalledWith('Error creating user');
         });
     })
+
+    it("Should handle fetch errors gracefully", async () => {
+        (fetch as jest.Mock).mockRejectedValueOnce(new Error("Network Error"));
+        fireEvent.change(screen.getByLabelText("User Name:"), {
+            target: { value: "user2" },
+        });
+        fireEvent.change(screen.getByLabelText("Password:"), {
+            target: { value: "12345" },
+        });
+        fireEvent.change(screen.getByLabelText("Total Income:"), {
+            target: { value: 50000 },
+       });
+        fireEvent.click(screen.getByRole("button", { name: /Submit/i }));
+        await waitFor(() => {
+            expect(window.alert).toHaveBeenCalledWith("Error creating User");
+        });
+    });
+    
 });
