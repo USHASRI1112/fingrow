@@ -1,4 +1,3 @@
-import React from "react";
 import styles from "./Transaction.module.css";
 import { FiArrowDownLeft, FiArrowUpRight } from "react-icons/fi";
 const Tile = ({ transaction }: { transaction: any }) => {
@@ -11,7 +10,7 @@ const Tile = ({ transaction }: { transaction: any }) => {
         return `${day} ${month} ${year}`;
     };
     return (
-        <div className={styles.transaction}>
+        <div className={styles.transaction} data-testid="tile">
             <div className={styles.icon}>
                 {transaction.type === "credit" ? (
                     <FiArrowDownLeft size={30} color="blue" />
