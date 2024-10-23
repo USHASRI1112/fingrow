@@ -35,7 +35,7 @@ const Login: React.FC = () => {
             else if(response.status===404){
                 alert("User with given user name is not present")
             }
-            else if(response.status===401){
+            else {
                 alert('Invalid Credentials: UnAuthorised.')
             }
         } catch (e) {
@@ -75,6 +75,7 @@ const Login: React.FC = () => {
                         navigate("/register");
                     }}
                     className={styles.spanContent}
+                    data-testid="non-account-holder"
                 >
                     Register
                 </span>
