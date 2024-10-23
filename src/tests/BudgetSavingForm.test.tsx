@@ -9,11 +9,11 @@ global.fetch = jest.fn();
 
 describe("Checking Budget Form Component", () => {
     const mockSetUser = jest.fn();
-    const renderComponent = (type:string,user:any) => {
+    const renderComponent = (type:string,user?:any) => {
         render(
             <UserContext.Provider
                 value={{
-                    user: user,
+                    user: user ? user : null,
                     setUser: mockSetUser,
                     transactions: [],
                     setTransactions: jest.fn(),
@@ -31,6 +31,10 @@ describe("Checking Budget Form Component", () => {
         window.alert = jest.fn();
     });
 
+    it("should render no user present if no user",()=>{
+        renderComponent("budget");
+        expect(screen.getByText("NO user")).toBeInTheDocument()
+    })
     it("should render form inputs and button", () => {
         const user = {name:"Usha",password:"1234",totalIncome:20000,balance:10000}
         renderComponent("budget",user);
@@ -107,6 +111,31 @@ describe("Checking Budget Form Component", () => {
             status:500,
             json: async () => ({ title:"Food",target:"4000"} ),
         });
+
+        fireEvent.change(screen.getByTestId("category-input")!, {
+            target: { value: "Food" },
+        });
+        fireEvent.change(screen.getByTestId("amount-input")!, {
+            target: { value: "4000" },
+        });
+        
+
+        fireEvent.click(screen.getByRole("button", { name: /Create/i }));
+        await waitFor(() => {
+            expect(fetch).toHaveBeenCalledWith(`${API_URL}/budget/Usha`, {
+                method: "POST",
+                body: JSON.stringify({title:"Food", target:"4000"}),
+                headers: {
+                    "Content-Type": "application/json",
+                },
+            });
+            expect(window.alert).toHaveBeenCalledWith('Error creating budget');
+        });
+    })
+    it("Should not create budget as server error",async()=>{
+        const user = {name:"Usha",password:"1234",totalIncome:20000,balance:10000}
+        renderComponent("budget",user);
+        (fetch as jest.Mock).mockRejectedValue(new Error("Error creating budget"));
 
         fireEvent.change(screen.getByTestId("category-input")!, {
             target: { value: "Food" },
@@ -240,7 +269,5 @@ describe("Checking Savings Form Component", () => {
             expect(window.alert).toHaveBeenCalledWith('Error creating savings');
         });
     })
-
-    
    
 });
