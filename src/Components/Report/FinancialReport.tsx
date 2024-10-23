@@ -11,11 +11,6 @@ const FinancialReport = () => {
     const [endDate, setEndDate] = useState<string>("");
     const [reportData, setReportData] = useState<any>({});
 
-    useEffect(() => {
-        setReportData({}); 
-    }, [reportType]);
-
-
     if (!userContext || !userContext.user) {
         return <div>No User Context</div>;
     }
@@ -73,37 +68,45 @@ const FinancialReport = () => {
                     });
                 }
                 setReportData(result);
-                console.log(result, typeof(result))
-                let s = "";
-                if (reportType === "Budget Summary") {
-                    reportData.map((report: any, index:any) => {
-                        console.log("hloo")
-                        if (parseFloat(report.usagePercentage.replace('%', '')) > 90) {
-                            s += report.category + " ";
-                        }
-                    });
-                    console.log(s);
-                    if(s){
-                        console.log("alert calling")
-                        alert(`The categories: ${s} have exceeded 90% of target amount`)
-                    }
-                }
-                if (reportType === "Savings Progress") {
-                    reportData.map((report: any) => {
-                        if (parseFloat(report.progressPercentage.replace('%', '')) > 90) {
-                            s += report.savingGoal + " ";
-                        }
-                    });
-                    if(s){
-                        alert(`The savings: ${s} have exceeded 90% of target amount Congratulations`)
-                    }
-                }
+                alerts(result);
+            }
+            else{
+                alert("Something went wrong")
             }
         } catch (e:any) {
-            console.log("Error fetching report", e.msg);
+            alert(`Error fetching report`);
         }
     };
 
+    const alerts =(reportData:any) => {
+        let s = "";
+        console.log(reportData)
+        if (reportType === "Budget Summary") {
+            console.log("Budget alerts")
+            console.log(reportData)
+            reportData.map((report: any, index:any) => {
+                console.log(reportData)
+                if (parseFloat(report.usagePercentage.replace('%', '')) > 90) {
+                    s += report.category + " ";
+                }
+            });
+            console.log(s);
+            if(s){
+                console.log("alert calling")
+                alert(`The categories: ${s} have exceeded 90% of target amount`)
+            }
+        }
+        if (reportType === "Savings Progress") {
+            reportData.map((report: any) => {
+                if (parseFloat(report.progressPercentage.replace('%', '')) > 90) {
+                    s += report.savingGoal + " ";
+                }
+            });
+            if(s){
+                alert(`The savings: ${s} have exceeded 90% of target amount Congratulations`)
+            }
+        }
+    }
     return (
         <div>
             <TagIcon type="report" />
