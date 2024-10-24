@@ -26,5 +26,5 @@ jobs:
       - name: Run the tests
         run: npm test 
       - name: Run the app
-        run: npm start
+        run: npm start &
       
