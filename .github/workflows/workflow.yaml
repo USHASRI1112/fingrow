@@ -1,0 +1,25 @@
+name: Fingrow
+
+on:
+  push:
+    branches:
+      - fingrow-frotend-1
+
+jobs:
+  job-1:
+    name: Starting and Testing app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        run: npm install 
+      - name: Run the tests
+        run: npm test 
+      - name: Run the app
+        run: npm start
+      
