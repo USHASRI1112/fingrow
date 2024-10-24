@@ -1,10 +1,8 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect } from "react";
 import TagIcon from "../TagIcon/TagIcon";
 import styles from "./Transaction.module.css";
 import { UserContext } from "../../Context";
 import { API_URL } from "../../API";
-import { FiArrowDownLeft } from "react-icons/fi";
-import { FiArrowUpRight } from "react-icons/fi";
 import Tile from "./Tile";
 
 const FiveTransactions = () => {
@@ -26,7 +24,7 @@ const FiveTransactions = () => {
             }
         };
         fetchTransactions();
-    }, [userContext?.user?.name, userContext?.transactions]);
+    }, [userContext?.user?.name, userContext?.transactions, userContext]);
 
     return (
         <div className={styles.transactionsContainer}>

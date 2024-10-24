@@ -19,7 +19,7 @@ const TopSection = () => {
         <h3>Your One Stop <span className={styles.spanContent}>Finance <br/> Management System</span></h3>
       </div>
       <div>
-        <img className={styles.img} src='./assets/img1.png'/>
+        <img className={styles.img} src='./assets/img1.png' alt="finance"/>
       </div>
     </div>
   )

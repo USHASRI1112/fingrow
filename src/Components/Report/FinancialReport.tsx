@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import TagIcon from "../TagIcon/TagIcon";
 import styles from "./FinancialReport.module.css";
 import { UserContext } from "../../Context";
@@ -89,6 +89,7 @@ const FinancialReport = () => {
                 if (parseFloat(report.usagePercentage.replace('%', '')) > 90) {
                     s += report.category + " ";
                 }
+                return;
             });
             console.log(s);
             if(s){
@@ -101,6 +102,7 @@ const FinancialReport = () => {
                 if (parseFloat(report.progressPercentage.replace('%', '')) > 90) {
                     s += report.savingGoal + " ";
                 }
+                return;
             });
             if(s){
                 alert(`The savings: ${s} have exceeded 90% of target amount Congratulations`)
