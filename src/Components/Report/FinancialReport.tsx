@@ -84,7 +84,7 @@ const FinancialReport = () => {
         if (reportType === "Budget Summary") {
             console.log("Budget alerts")
             console.log(reportData)
-            reportData.map((report: any, index:any) => {
+            reportData.forEach((report: any, index:any) => {
                 console.log(reportData)
                 if (parseFloat(report.usagePercentage.replace('%', '')) > 90) {
                     s += report.category + " ";
@@ -98,11 +98,10 @@ const FinancialReport = () => {
             }
         }
         if (reportType === "Savings Progress") {
-            reportData.map((report: any) => {
+            reportData.forEach((report: any) => {
                 if (parseFloat(report.progressPercentage.replace('%', '')) > 90) {
                     s += report.savingGoal + " ";
                 }
-                return;
             });
             if(s){
                 alert(`The savings: ${s} have exceeded 90% of target amount Congratulations`)
