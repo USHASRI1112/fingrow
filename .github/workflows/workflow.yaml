@@ -3,7 +3,7 @@ name: Fingrow
 on:
   push:
     branches:
-      - fingrow-frotend-1
+      - fingrow-frontend-1
 
 jobs:
   job-1:
