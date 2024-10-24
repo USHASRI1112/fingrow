@@ -9,6 +9,11 @@ jobs:
   job-1:
     name: Starting and Testing app
     runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:latest
+        ports:
+          - 27017:27017
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
