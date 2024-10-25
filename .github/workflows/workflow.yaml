@@ -3,7 +3,7 @@ name: Fingrow
 on:
   push:
     branches:
-      - fingrow-frontend-ci/cd
+      - fingrow-frontend-ci/cd-part2
 
 jobs:
   job-1:
