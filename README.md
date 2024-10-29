@@ -94,7 +94,7 @@ Clone both the frontend and backend repositories:
 1. Install Required Plugins
 2. Go to Manage Jenkins -> Manage Plugins -> Available.
   * GitHub Integration Plugin
-  *  Email Extension Plugin
+  * Email Extension Plugin
 
 Configure the git repo by creating the new pipeline providing the necessary details.
 
@@ -102,6 +102,25 @@ Configure the git repo by creating the new pipeline providing the necessary deta
 1. Write the pipeline script from configure section.
 2. Start building the project using `Build Now` option.
 
+### Images of Genkins and GitHub Integration, Email, adn Coverage Threshold Verification.
+
+#### Build Pass
+![Build Pass](public/CI-CD-Images/pass.png)
+
+#### Build Fail
+![Build Fail](public/CI-CD-Images/fail.png)
+
+#### Mail Sent for success.
+![Sent Mail](public/CI-CD-Images/successmail.png)
+
+#### Mail Sent for failure.
+![Sent Mail](public/CI-CD-Images/failuremail.png)
+
+#### Coverage for threshold met.
+![coverage](public/CI-CD-Images/coverage.png)
+
+#### Coverage for threshold unmet.
+![coverage unmet](public/CI-CD-Images/coverage2.png)
 ## Running Tests
 
 To run the tests using Jest, execute the following command:
