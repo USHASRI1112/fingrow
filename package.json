@@ -24,12 +24,6 @@
     "eject": "react-scripts eject"
   },
   "jest": {
-    "coverageReporters": [
-      "json",
-      "lcov",
-      "text",
-      "html"
-    ],
     "coverageThreshold": {
       "global": {
         "branches": 80,
