@@ -19,10 +19,12 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
-    "test": "react-scripts test --coverage",
+    "test": "react-scripts test --coverage --coverageReporters=cobertura",
     "eject": "react-scripts eject"
   },
   "jest": {
+    "coverageReporters": ["json", "lcov", "text", "cobertura"],
+    "collectCoverage": true,
     "coverageThreshold": {
       "global": {
         "branches": 80,
@@ -31,7 +33,7 @@
         "statements": 80
       }
     }
-  },  
+  },
   "eslintConfig": {
     "extends": [
       "react-app",
@@ -55,6 +57,7 @@
     "@testing-library/jest-dom": "^6.5.0",
     "@testing-library/react": "^16.0.1",
     "@testing-library/user-event": "^14.5.2",
+    "cobertura": "^1.0.2",
     "jest": "^27.5.1"
   }
 }
