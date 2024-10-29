@@ -24,7 +24,6 @@
   },
   "jest": {
     "coverageReporters": ["json", "lcov", "text", "cobertura"],
-    "collectCoverage": true,
     "coverageThreshold": {
       "global": {
         "branches": 80,
