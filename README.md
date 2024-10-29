@@ -86,6 +86,22 @@ Clone both the frontend and backend repositories:
     http://localhost:3000/
     ```
 
+## Integration Of Github in Jenkins.
+1. Install Jenkins : https://www.jenkins.io/doc/book/installing/
+
+### Jenkins Configuration
+
+1. Install Required Plugins
+2. Go to Manage Jenkins -> Manage Plugins -> Available.
+  * GitHub Integration Plugin
+  *  Email Extension Plugin
+
+Configure the git repo by creating the new pipeline providing the necessary details.
+
+### Using Jenkins
+1. Write the pipeline script from configure section.
+2. Start building the project using `Build Now` option.
+
 ## Running Tests
 
 To run the tests using Jest, execute the following command:
