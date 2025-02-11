@@ -1,4 +1,4 @@
-FROM node:23-alpine3.20
+FROM node
 WORKDIR /fingrow-frontend
 COPY package.json .
 RUN npm install
