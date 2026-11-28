@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import styles from "./Register.module.css";
+import styles from "../Auth.module.css";
 import { useNavigate } from "react-router-dom";
 import { API_URL } from "../../API";
 
@@ -41,12 +41,13 @@ const Register: React.FC = () => {
                 Welcome to FinGrow Finance Application
             </h1>
             <h1>Register</h1>
-            <div className={styles.form}>
+            <form className={styles.form} onSubmit={event => { event.preventDefault(); handleSubmit(); }}>
                 <label htmlFor="username" className={styles.label}>User Name:</label>
                 <input
                 required
                     type="text"
                     id="username"
+                    autoComplete="username"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                 />
@@ -54,7 +55,8 @@ const Register: React.FC = () => {
                 <input
                 required
                     id="password"
-                    type="text"
+                    type="password"
+                    autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                 />
@@ -62,19 +64,19 @@ const Register: React.FC = () => {
                 <input
                 required
                     id="totalIncome"
+                    min="0"
+                    step="0.01"
                     type="number"
                     value={totalIncome}
-                    onChange={(e) => setTotalIncome(parseInt(e.target.value))}
+                    onChange={(e) => setTotalIncome(e.target.value === "" ? "" : Number(e.target.value))}
                 />
                 <button
                     className={styles.button}
-                    onClick={() => {
-                        handleSubmit();
-                    }}
+                    type="submit"
                 >
                     Submit
                 </button>
-            </div>
+            </form>
             <h5>
                 Already have an account.{" "}
                 <span

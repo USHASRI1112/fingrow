@@ -1,5 +1,5 @@
 import React, { useContext, useState } from "react";
-import styles from "./Login.module.css";
+import styles from "../Auth.module.css";
 import { useNavigate } from "react-router-dom";
 import { UserContext } from "../../Context";
 import { API_URL } from "../../API";
@@ -17,7 +17,7 @@ const Login: React.FC = () => {
     const { setUser } = userContext;
     const handleLogin = async () => {
         try {
-            const response = await fetch(`${API_URL}/users/${username}`, {
+            const response = await fetch(`${API_URL}/users/${encodeURIComponent(username.trim())}`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -49,25 +49,29 @@ const Login: React.FC = () => {
                 Welcome to FinGrow Finance Application
             </h1>
             <h1>Login</h1>
-            <div className={styles.form}>
+            <form className={styles.form} onSubmit={event => { event.preventDefault(); handleLogin(); }}>
                 <label htmlFor="username" className={styles.label}>User Name:</label>
                 <input
                     type="text"
                     id="username"
+                    autoComplete="username"
+                    required
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                 />
                 <label htmlFor="password" className={styles.label}>Password:</label>
                 <input
-                    type="text"
+                    type="password"
+                    autoComplete="current-password"
                     id="password"
+                    required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                 />
-                <button className={styles.button} onClick={() => handleLogin()}>
+                <button type="submit" className={styles.button}>
                     Submit
                 </button>
-            </div>
+            </form>
             <h5>
                 Don't have an account.{" "}
                 <span

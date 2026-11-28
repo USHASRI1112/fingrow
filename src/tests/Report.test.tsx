@@ -6,6 +6,11 @@ import { MemoryRouter } from "react-router-dom";
 
 global.fetch = jest.fn();
 
+function selectReport(label: string) {
+    fireEvent.click(screen.getByRole("combobox", { name: "Report Type" }));
+    fireEvent.click(screen.getByRole("option", { name: label }));
+}
+
 describe("FinancialReport Component", () => {
     const mockSetUser = jest.fn();
     const renderComponent = (user:any) => {
@@ -58,9 +63,7 @@ describe("FinancialReport Component", () => {
             }),
         });
 
-        fireEvent.change(screen.getByLabelText("Report Type"), {
-            target: { value: "Income/Expenses" },
-        });
+        selectReport("Income & Expenses");
         fireEvent.change(screen.getByTestId("startDate"), {
             target: { value: "2024-10-01" },
         });
@@ -69,11 +72,22 @@ describe("FinancialReport Component", () => {
         });
         fireEvent.click(screen.getByRole("button", { name: "Generate Report" }));
         await waitFor(() => {
-            expect(screen.getByText("Total Income in provided duration: 1000")).toBeInTheDocument();
-            expect(screen.getByText("Total Expenses in provided duration: 500")).toBeInTheDocument();
-            expect(screen.getByText("Credit transactions")).toBeInTheDocument();
-            expect(screen.getByText("Debit transactions")).toBeInTheDocument();
+            expect(screen.getByText("1 Oct 2024 to 21 Oct 2024 (inclusive)")).toBeInTheDocument();
+            expect(screen.getByText("Total income: ₹1,000")).toBeInTheDocument();
+            expect(screen.getByText("Total expenses: ₹500")).toBeInTheDocument();
+            expect(screen.getByText("Income transactions")).toBeInTheDocument();
+            expect(screen.getByText("Expense transactions")).toBeInTheDocument();
         });
+    });
+
+    test("shows a date range error before sending a reversed range", () => {
+        renderComponent(mockSetUser);
+        selectReport("Income & Expenses");
+        fireEvent.change(screen.getByLabelText("Start date"), { target: { value: "2024-10-22" } });
+        fireEvent.change(screen.getByLabelText("End date"), { target: { value: "2024-10-21" } });
+        fireEvent.click(screen.getByRole("button", { name: "Generate Report" }));
+        expect(screen.getByRole("alert")).toHaveTextContent("Choose a start date on or before the end date.");
+        expect(fetch).not.toHaveBeenCalled();
     });
 
     test("fetches Budget Summary report and displays results", async () => {
@@ -86,9 +100,7 @@ describe("FinancialReport Component", () => {
             ],
         });
 
-        fireEvent.change(screen.getByLabelText("Report Type"), {
-            target: { value: "Budget Summary" },
-        });
+        selectReport("Budget Summary");
         fireEvent.click(screen.getByRole("button", { name: "Generate Report" }));
         
         await waitFor(() => {
@@ -109,9 +121,7 @@ describe("FinancialReport Component", () => {
             ],
         });
 
-        fireEvent.change(screen.getByLabelText("Report Type"), {
-            target: { value: "Savings Progress" },
-        });
+        selectReport("Savings Progress");
         fireEvent.click(screen.getByRole("button", { name: "Generate Report" }));
         
         await waitFor(() => {
@@ -129,9 +139,7 @@ describe("FinancialReport Component", () => {
             json: () => "No corresponding report found",
         });
 
-        fireEvent.change(screen.getByLabelText("Report Type"), {
-            target: { value: "Income/Expenses" },
-        });
+        selectReport("Income & Expenses");
         fireEvent.click(screen.getByRole("button", { name: "Generate Report" }));
 
         await waitFor(() => {
@@ -150,9 +158,7 @@ describe("FinancialReport Component", () => {
 
         window.alert = jest.fn();
         
-        fireEvent.change(screen.getByLabelText("Report Type"), {
-            target: { value: "Budget Summary" },
-        });
+        selectReport("Budget Summary");
         fireEvent.click(screen.getByRole("button", { name: "Generate Report" }));
         
         await waitFor(() => {
@@ -170,9 +176,7 @@ describe("FinancialReport Component", () => {
 
         window.alert = jest.fn();
         
-        fireEvent.change(screen.getByLabelText("Report Type"), {
-            target: { value: "Savings Progress" },
-        });
+        selectReport("Savings Progress");
         fireEvent.click(screen.getByRole("button", { name: "Generate Report" }));
         
         await waitFor(() => {
@@ -185,9 +189,7 @@ describe("FinancialReport Component", () => {
     
         window.alert = jest.fn();
     
-        fireEvent.change(screen.getByLabelText("Report Type"), {
-            target: { value: "Budget Summary" },
-        });
+        selectReport("Budget Summary");
         fireEvent.click(screen.getByRole("button", { name: "Generate Report" }));
         await waitFor(() => {
             expect(window.alert).toHaveBeenCalledWith("Error fetching report");
@@ -202,9 +204,7 @@ describe("FinancialReport Component", () => {
 
         window.alert = jest.fn();
         
-        fireEvent.change(screen.getByLabelText("Report Type"), {
-            target: { value: "Savings Progress" },
-        });
+        selectReport("Savings Progress");
         fireEvent.click(screen.getByRole("button", { name: "Generate Report" }));
         
         await waitFor(() => {

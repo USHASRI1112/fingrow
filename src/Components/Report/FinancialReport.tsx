@@ -1,14 +1,22 @@
 import { useContext, useState } from "react";
+import Dropdown from "../Dropdown/Dropdown";
 import TagIcon from "../TagIcon/TagIcon";
 import styles from "./FinancialReport.module.css";
 import { UserContext } from "../../Context";
 import { API_URL } from "../../API";
+import { localDate, money } from "../../Views/Dashboard/overview";
 import Tile from "../FiveTransactions/Tile";
-const FinancialReport = () => {
+const dateLabel = new Intl.DateTimeFormat("en-GB", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+});
+
+const FinancialReport = ({ onSessionExpired }: { onSessionExpired?: () => void }) => {
     const userContext = useContext(UserContext);
     const [reportType, setReportType] = useState<string>("");
-    const [startDate, setStartDate] = useState<string>("");
-    const [endDate, setEndDate] = useState<string>("");
+    const [startDate, setStartDate] = useState(() => `${localDate().slice(0, 7)}-01`);
+    const [endDate, setEndDate] = useState(localDate);
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
     const [reportData, setReportData] = useState<any>({});
 
     if (!userContext || !userContext.user) {
@@ -17,12 +25,24 @@ const FinancialReport = () => {
 
     const { user } = userContext;
     
+    function clearReport() {
+        setReportData({});
+        setError("");
+    }
+
     const handleGenerate = async () => {
+        clearReport();
         if (!reportType) {
             alert("Please fill in all fields.");
             return;
         }
 
+        if (reportType === "Income/Expenses" && (!startDate || !endDate || startDate > endDate)) {
+            setError("Choose a start date on or before the end date.");
+            return;
+        }
+
+        setLoading(true);
         let tag;
         if (reportType === "Income/Expenses") {
             tag = "income-expenses";
@@ -35,15 +55,22 @@ const FinancialReport = () => {
         try {
             let response;
             if (tag === "income-expenses") {
-                response = await fetch(`${API_URL}/${tag}/${user.name}`, {
+                response = await fetch(`${API_URL}/${tag}/${encodeURIComponent(user.name)}`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
+                        ...(user.token ? { Authorization: `Bearer ${user.token}` } : {}),
                     },
                     body: JSON.stringify({ startDate, endDate }),
                 });
             } else {
-                response = await fetch(`${API_URL}/${tag}/${user.name}`);
+                response = await fetch(`${API_URL}/${tag}/${encodeURIComponent(user.name)}`, user.token ? {
+                    headers: { Authorization: `Bearer ${user.token}` },
+                } : undefined);
+            }
+            if (response.status === 401 && onSessionExpired) {
+                onSessionExpired();
+                return;
             }
             if (response.ok) {
                 const result = await response.json();
@@ -71,10 +98,16 @@ const FinancialReport = () => {
                 alerts(result);
             }
             else{
-                alert("Something went wrong")
+                if (response.status === 400) {
+                    setError("Choose a valid start and end date.");
+                } else {
+                    alert("Something went wrong");
+                }
             }
         } catch (e:any) {
-            alert(`Error fetching report`);
+            alert("Error fetching report");
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -113,66 +146,71 @@ const FinancialReport = () => {
             <TagIcon type="report" />
             <div className={styles.Container}>
                 <div className={styles.reportContainer}>
-                <label htmlFor="reportType" style={{"marginRight":'10px'}}>Report Type</label>
-                    <select
-                        id="reportType"
+                    <Dropdown
+                        label="Report Type"
                         value={reportType}
-                        onChange={(e) => setReportType(e.target.value)}
-                    >
-                        <option value="" disabled>
-                            Select a report
-                        </option>
-                        <option value="Income/Expenses">
-                            Income & Expenses
-                        </option>
-                        <option value="Budget Summary">Budget Summary</option>
-                        <option value="Savings Progress">
-                            Savings Progress
-                        </option>
-                    </select>
+                        placeholder="Select a report"
+                        options={[
+                            { value: "Income/Expenses", label: "Income & Expenses" },
+                            { value: "Budget Summary", label: "Budget Summary" },
+                            { value: "Savings Progress", label: "Savings Progress" },
+                        ]}
+                        disabled={loading}
+                        onChange={type => { setReportType(type); clearReport(); }}
+                    />
                     {reportType === "Income/Expenses" && (
                         <div className={styles.dates}>
+                            <label>Start date
                             <input
                                 type="date"
-                                id="startDate"
                                 data-testid="startDate"
                                 value={startDate}
-                                onChange={(e) => setStartDate(e.target.value)}
+                                max={endDate || undefined}
+                                disabled={loading}
+                                onChange={event => { setStartDate(event.target.value); clearReport(); }}
                             />
+                            </label>
+                            <label>End date
                             <input
                                 type="date"
-                                id="endDate"
                                 data-testid="endDate"
                                 value={endDate}
-                                onChange={(e) => setEndDate(e.target.value)}
+                                min={startDate || undefined}
+                                disabled={loading}
+                                onChange={event => { setEndDate(event.target.value); clearReport(); }}
                             />
+                            </label>
                         </div>
                     )}
                 </div>
-                <button className={styles.button} onClick={() => handleGenerate()}>
-                    Generate Report
+                <button className={styles.button} disabled={loading} onClick={handleGenerate}>
+                    {loading ? "Generating…" : "Generate Report"}
                 </button>
+                {error && <p role="alert">{error}</p>}
             </div>
 
             {typeof(reportData)==="string" ? (<div>No corresponding report found</div>) : (<div>
             {reportType === "Income/Expenses" && reportData  && reportData.income && (
                 <div className={styles.ieContainer}>
-                    <h5>
-                        Total Income in provided duration:{" "}
-                        {reportData.totalIncome}
-                    </h5>
-                    <h5>
-                        Total Expenses in provided duration:{" "}
-                        {reportData.totalExpenses}
-                    </h5>
-                    <h4>Credit transactions</h4>
+                    <h3>Income & expenses summary</h3>
+                    <p>{dateLabel.format(new Date(startDate))} to {dateLabel.format(new Date(endDate))} (inclusive)</p>
+                    <p>Total income: {money(reportData.totalIncome)}</p>
+                    <p>Total expenses: {money(reportData.totalExpenses)}</p>
+                    <p>Savings contributions: {money(reportData.totalSavings ?? 0)}</p>
+                    <h4>Income transactions</h4>
+                    {reportData.income.length === 0 && <p>No income recorded for these dates.</p>}
                     {reportData.income.map((transaction:any,index:number)=>(
                         <Tile key={index} transaction={transaction}/>
                     ))}
-                    <h4>Debit transactions</h4>
+                    <h4>Expense transactions</h4>
+                    {reportData.expenses.length === 0 && <p>No expenses recorded for these dates.</p>}
                     {reportData.expenses.map((transaction:any,index:number)=>(
                         <Tile key={index} transaction={transaction}/>
                     ))}
+                    {reportData.savings?.length > 0 && <>
+                        <h4>Savings transfers</h4>
+                        {reportData.savings.map((transaction: any, index: number) => <Tile key={index} transaction={transaction} />)}
+                    </>}
                 </div>
             )}
 

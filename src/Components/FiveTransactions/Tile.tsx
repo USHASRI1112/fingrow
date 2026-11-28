@@ -1,14 +1,11 @@
 import styles from "./Transaction.module.css";
 import { FiArrowDownLeft, FiArrowUpRight } from "react-icons/fi";
-const Tile = ({ transaction }: { transaction: any }) => {
-    const formatDate = (dateString: string) => {
-        const date = new Date(dateString);
-        const day = date.getUTCDate();
-        const month = date.toLocaleString("default", { month: "short" });
-        const year = date.getUTCFullYear();
+const transactionDate = new Intl.DateTimeFormat("en-GB", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+});
 
-        return `${day} ${month} ${year}`;
-    };
+const Tile = ({ transaction }: { transaction: any }) => {
+    const date = new Date(transaction.date);
     return (
         <div className={styles.transaction} data-testid="tile">
             <div className={styles.icon}>
@@ -24,7 +21,7 @@ const Tile = ({ transaction }: { transaction: any }) => {
                         {transaction.transactionName} -{transaction.title}
                     </p>
                     <p className={styles.date}>
-                        {formatDate(transaction.date)}
+                        {Number.isFinite(date.getTime()) ? transactionDate.format(date) : "Date unavailable"}
                     </p>
                 </div>
                 <div
